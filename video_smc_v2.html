@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMC — Vidéo TikTok v2</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #0a0a0a; overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+/* ── SCÈNE 9:16 ── */
+#stage {
+  position: absolute;
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: #000; overflow: hidden;
+}
+
+/* ── SECTIONS ── */
+.sec { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 5%; transition: opacity .45s ease; }
+.sec.on { opacity: 1; pointer-events: all; }
+
+/* ── ÉLÉMENTS ANIMABLES ── */
+[data-el] { opacity: 0; transform: translateY(14px);
+  transition: opacity .4s ease, transform .4s ease; }
+[data-el].on { opacity: 1; transform: translateY(0); }
+[data-el].pop { transform: scale(.75); transition: opacity .35s, transform .35s cubic-bezier(.34,1.5,.64,1); }
+[data-el].pop.on { transform: scale(1); }
+[data-el].left { transform: translateX(-24px); }
+[data-el].left.on { transform: translateX(0); }
+[data-el].right { transform: translateX(24px); }
+[data-el].right.on { transform: translateX(0); }
+
+/* ═══════════ S0 — HOOK ═══════════ */
+#s0 { background: #000; }
+.hook-badge { font-size: clamp(9px,2.2vw,14px); font-weight: 800; letter-spacing: 3px;
+  text-transform: uppercase; color: #818cf8;
+  background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.35);
+  padding: 2.5% 6%; border-radius: 30px; }
+.hook-h1 { font-size: clamp(28px,7.5vw,56px); font-weight: 900; color: #fff;
+  text-align: center; line-height: 1.05; margin-top: 5%; }
+.hook-h1 em { color: #6366f1; font-style: normal; }
+.hook-hr { width: 0; height: 2px; background: linear-gradient(90deg,#6366f1,#a5b4fc);
+  margin: 5% auto; border-radius: 2px; transition: width .8s ease !important; transform: none !important; }
+.hook-hr.on { width: 45%; opacity: 1; }
+.hook-row { display: flex; gap: 4%; width: 100%; justify-content: center; margin-top: 2%; }
+.hook-pill { flex: 1; text-align: center; padding: 3% 4%; border-radius: 10px;
+  font-size: clamp(10px,2.4vw,15px); font-weight: 700; }
+.hook-pill.bad  { background: rgba(244,63,94,.1);  border: 1px solid rgba(244,63,94,.3);  color: #f87171; }
+.hook-pill.good { background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.3); color: #4ade80; }
+
+/* ═══════════ S1 — LES 2 JOUEURS ═══════════ */
+#s1 { background: #000; gap: 3%; }
+.j-label { font-size: clamp(10px,2.3vw,15px); font-weight: 700; color: rgba(255,255,255,.4);
+  text-transform: uppercase; letter-spacing: 2px; }
+.j-arena { width: 100%; display: flex; gap: 2%; position: relative; }
+.j-card { flex: 1; border-radius: 14px; padding: 6% 4%;
+  display: flex; flex-direction: column; align-items: center; }
+.j-card.bank    { background: #071828; border: 1px solid #1e4d7a; }
+.j-card.retail  { background: #180707; border: 1px solid #7a1e1e; }
+.j-icon { font-size: clamp(32px,9vw,65px); margin-bottom: 4%; }
+.j-name { font-size: clamp(12px,3vw,20px); font-weight: 900; color: #fff; text-align: center; }
+.j-sub  { font-size: clamp(9px,2vw,13px); color: rgba(255,255,255,.5); text-align: center;
+  margin: 3% 0; line-height: 1.4; }
+.j-chip { font-size: clamp(11px,2.5vw,16px); font-weight: 900;
+  padding: 3% 6%; border-radius: 8px; }
+.bank   .j-chip { color: #4ade80; background: rgba(74,222,128,.1);  border: 1px solid rgba(74,222,128,.3); }
+.retail .j-chip { color: #f87171; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.3); }
+.j-vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  background: #111; border: 2px solid #333; border-radius: 50%;
+  width: clamp(28px,6.5vw,44px); height: clamp(28px,6.5vw,44px);
+  display: flex; align-items: center; justify-content: center; z-index: 2;
+  font-size: clamp(10px,2.3vw,15px); font-weight: 900; color: #fff; }
+.j-bottom { width: 100%; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3);
+  border-radius: 10px; padding: 4% 5%; text-align: center; }
+.j-bottom span { font-size: clamp(11px,2.6vw,17px); font-weight: 700; color: #fbbf24; }
+.j-bottom span em { color: #fff; font-style: normal; text-transform: uppercase; }
+
+/* ═══════════ S2 — LE PIÈGE ═══════════ */
+#s2 { background: #000; gap: 0; }
+.p-title { font-size: clamp(18px,5vw,36px); font-weight: 900; color: #fff; text-align: center; margin-bottom: 4%; }
+.p-diagram { width: 94%; position: relative; height: clamp(160px,40vw,280px); }
+.p-base { position: absolute; bottom: 20%; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.1); }
+/* montée */
+.p-up { position: absolute; left: 12%; bottom: 20%; width: clamp(9px,2.5vw,16px);
+  background: #22c55e; border-radius: 2px 2px 0 0;
+  height: 0; transition: height .7s cubic-bezier(.34,1.3,.64,1) !important;
+  transform: none !important; }
+.p-up.on { height: clamp(60px,16vw,110px); opacity: 1; }
+.p-lbl-up { position: absolute; left: 22%; bottom: 54%; font-size: clamp(9px,2vw,13px);
+  font-weight: 700; color: #4ade80;
+  background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.3);
+  padding: 2% 4%; border-radius: 6px; white-space: nowrap; }
+.p-buyers { position: absolute; left: 20%; bottom: 69%;
+  font-size: clamp(10px,2.5vw,16px); display: flex; align-items: center; gap: 4%; }
+.p-buyers span { font-size: clamp(9px,2vw,12px); font-weight: 700; color: #fbbf24; }
+/* chute */
+.p-down { position: absolute; right: 12%; bottom: 20%; width: clamp(9px,2.5vw,16px);
+  background: #111; border: 1px solid #444; border-radius: 2px 2px 0 0;
+  height: 0; transition: height .45s ease !important; transform: none !important; }
+.p-down.on { height: clamp(65px,17vw,120px); opacity: 1; }
+.p-boom { position: absolute; right: 5%; bottom: 12%; font-size: clamp(18px,5.5vw,38px); }
+.p-lbl-sl { position: absolute; right: 17%; bottom: 54%; font-size: clamp(9px,2vw,13px);
+  font-weight: 700; color: #f43f5e;
+  background: rgba(244,63,94,.1); border: 1px solid rgba(244,63,94,.3);
+  padding: 2% 4%; border-radius: 6px; white-space: nowrap; }
+.p-ob { position: absolute; left: 5%; right: 5%; bottom: 0; height: 20%;
+  background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.45);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  transform: scaleX(0) !important; transform-origin: left; transition: transform .5s ease !important; }
+.p-ob.on { transform: scaleX(1) !important; opacity: 1; }
+.p-ob span { font-size: clamp(8px,1.9vw,12px); font-weight: 700; color: #fbbf24; text-align: center; }
+.p-conclu { width: 94%; margin-top: 4%; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 4% 5%; text-align: center; }
+.p-conclu p { font-size: clamp(10px,2.5vw,16px); color: rgba(255,255,255,.75); line-height: 1.5; }
+.p-conclu strong { color: #f43f5e; }
+
+/* ═══════════ S3 — ORDER BLOCK ═══════════ */
+#s3 { background: #000; gap: 3%; }
+.ob-title { font-size: clamp(18px,4.8vw,34px); font-weight: 900; color: #fff; text-align: center; }
+.ob-box { width: 88%; background: #07071c; border: 1px solid #1e1e44;
+  border-radius: 14px; padding: 5%; }
+.ob-zone { width: 100%; padding: 4% 0; background: rgba(99,102,241,.15);
+  border: 2px solid #6366f1; border-radius: 8px; text-align: center; margin-bottom: 4%; }
+.ob-zone-lbl { font-size: clamp(12px,3vw,20px); font-weight: 800; color: #818cf8; }
+.ob-zone-sub { font-size: clamp(9px,2vw,13px); color: rgba(129,140,248,.6); margin-top: 2%; }
+.ob-tag { display: inline-block; background: #6366f1; color: #fff; font-size: clamp(8px,1.9vw,12px);
+  font-weight: 700; padding: 1.5% 5%; border-radius: 4px; margin-bottom: 4%; }
+.ob-return { display: flex; align-items: center; gap: 3%; margin-bottom: 4%; }
+.ob-arrow { flex: 1; height: 2px; background: linear-gradient(90deg,transparent,#6366f1); position: relative; }
+.ob-arrow::after { content:''; position: absolute; right:-1px; top:50%; transform: translateY(-50%);
+  border-left: 7px solid #6366f1; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.ob-return-lbl { font-size: clamp(9px,2vw,12px); color: rgba(255,255,255,.45); white-space: nowrap; }
+.ob-entry { display: flex; align-items: center; gap: 3%;
+  background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.3);
+  border-radius: 8px; padding: 3.5% 5%; }
+.ob-dot { width: clamp(10px,2.5vw,16px); height: clamp(10px,2.5vw,16px);
+  background: #4ade80; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px rgba(74,222,128,.6); }
+.ob-entry-txt { font-size: clamp(11px,2.5vw,16px); font-weight: 700; color: #4ade80; }
+.ob-rule { font-size: clamp(11px,2.5vw,16px); font-weight: 700; color: rgba(255,255,255,.35);
+  text-align: center; }
+.ob-rule em { color: #fbbf24; font-style: normal; }
+
+/* ═══════════ S4 — GRAPHIQUE ═══════════ */
+#s4 { background: #fff; padding: 3% 4%; justify-content: flex-start; }
+.chart-top { width: 100%; display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.5%; }
+.chart-pair { font-size: clamp(13px,3.2vw,22px); font-weight: 800; color: #131722; }
+.chart-meta { font-size: clamp(9px,2vw,13px); color: #787B86; font-weight: 600; }
+.chart-guide { font-size: clamp(9px,2vw,13px); color: #787B86;
+  text-align: center; margin-bottom: 2%; }
+#cv { display: block; width: 100%; border-radius: 4px; }
+
+/* ═══════════ S5 — CTA ═══════════ */
+#s5 { background: radial-gradient(ellipse at center, #0b0b1e 0%, #000 100%); gap: 4%; }
+.cta-emoji { font-size: clamp(36px,10vw,72px); }
+.cta-h1 { font-size: clamp(22px,6vw,46px); font-weight: 900; color: #fff; text-align: center; line-height: 1.1; }
+.cta-h1 em { color: #4ade80; font-style: normal; }
+.cta-sub { font-size: clamp(11px,2.7vw,18px); color: rgba(255,255,255,.5); text-align: center; line-height: 1.5; }
+.cta-btn { font-size: clamp(13px,3.2vw,22px); font-weight: 900;
+  background: linear-gradient(135deg,#4ade80,#22c55e); color: #000;
+  padding: 3% 10%; border-radius: 40px; }
+.cta-next { font-size: clamp(10px,2.3vw,15px); color: rgba(255,255,255,.35); text-align: center; }
+.cta-next em { color: #818cf8; font-style: normal; }
+
+/* ═══════════ PROMPTEUR BAS ═══════════ */
+#prompter {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: min(100vw, calc(100vh * 9 / 16));
+  background: rgba(0,0,0,.85); backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 10px 16px 14px;
+  z-index: 1000; transition: opacity .3s;
+}
+#prompter.hidden { opacity: 0; pointer-events: none; }
+#prompt-line { font-size: clamp(11px,2.5vw,16px); color: rgba(255,255,255,.9);
+  text-align: center; line-height: 1.4; min-height: 2.8em; font-weight: 500; }
+#prompt-line .kw { color: #fbbf24; font-weight: 800; }
+#prompt-prog { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+.prog-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.2); transition: background .3s; }
+.prog-dot.done { background: #6366f1; }
+.prog-dot.active { background: #fff; transform: scale(1.3); }
+
+/* ═══════════ CONTRÔLES ═══════════ */
+#ui { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 1001; }
+.ubtn { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+  color: #fff; border-radius: 24px; padding: 8px 20px; font-size: 13px;
+  font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; }
+.ubtn:hover { background: rgba(255,255,255,.22); }
+.ubtn.primary { background: #6366f1; border-color: #6366f1; }
+.ubtn.primary:hover { background: #4f52e0; }
+#fsbtn { position: fixed; top: 12px; left: 12px; z-index: 1001;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15);
+  color: #fff; border-radius: 8px; padding: 5px 12px; font-size: 11px;
+  cursor: pointer; font-family: inherit; }
+#hbtn { position: fixed; top: 12px; right: 12px; z-index: 1001;
+  background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.6); border-radius: 8px; padding: 5px 12px; font-size: 11px;
+  cursor: pointer; font-family: inherit; }
+#clk { position: fixed; top: 40px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: rgba(255,255,255,.25); z-index: 1001; font-family: monospace; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ══ S0 HOOK ══ -->
+  <div class="sec" id="s0">
+    <div data-el="e00" class="hook-badge pop">Smart Money Concept</div>
+    <div data-el="e01" class="hook-h1">Il y a <em>2 types</em><br>de traders</div>
+    <div data-el="e02" class="hook-hr"></div>
+    <div class="hook-row">
+      <div data-el="e03" class="hook-pill bad">❌ Ceux qui perdent</div>
+      <div data-el="e04" class="hook-pill good">✅ Ceux qui comprennent</div>
+    </div>
+  </div>
+
+  <!-- ══ S1 LES 2 JOUEURS ══ -->
+  <div class="sec" id="s1">
+    <div data-el="e10" class="j-label">À chaque trade, tu fais face à eux</div>
+    <div class="j-arena">
+      <div data-el="e11" class="j-card bank left">
+        <div class="j-icon">🏦</div>
+        <div class="j-name">BANQUES</div>
+        <div class="j-sub">JPMorgan · Goldman Sachs<br>Hedge Funds · BCE</div>
+        <div class="j-chip">Des MILLIARDS €</div>
+      </div>
+      <div data-el="e12" class="j-vs pop">VS</div>
+      <div data-el="e13" class="j-card retail right">
+        <div class="j-icon">👤</div>
+        <div class="j-name">TOI</div>
+        <div class="j-sub">Retail trader<br>Débutant</div>
+        <div class="j-chip">500€ en démo</div>
+      </div>
+    </div>
+    <div data-el="e14" class="j-bottom">
+      <span>Ils ont besoin de ta <em>liquidité</em> pour passer leurs ordres</span>
+    </div>
+  </div>
+
+  <!-- ══ S2 LE PIÈGE ══ -->
+  <div class="sec" id="s2">
+    <div data-el="e20" class="p-title">🪤 Comment ils te piègent</div>
+    <div class="p-diagram">
+      <div class="p-base"></div>
+      <div data-el="e21" class="p-up" id="pup"></div>
+      <div data-el="e22" class="p-lbl-up">↑ Prix monte</div>
+      <div data-el="e23" class="p-buyers">😱 <span>FOMO — les petits achètent</span></div>
+      <div data-el="e24" class="p-down" id="pdn"></div>
+      <div data-el="e25" class="p-boom">💥</div>
+      <div data-el="e26" class="p-lbl-sl">Stop Loss déclenché 🔻</div>
+      <div data-el="e27" class="p-ob" id="pob">
+        <span>🏦 La banque achète ici → <strong>ORDER BLOCK</strong></span>
+      </div>
+    </div>
+    <div data-el="e28" class="p-conclu">
+      <p>Ton stop loss = <strong>leur source de liquidité</strong><br>
+      Ils créent le mouvement pour acheter moins cher</p>
+    </div>
+  </div>
+
+  <!-- ══ S3 ORDER BLOCK ══ -->
+  <div class="sec" id="s3">
+    <div data-el="e30" class="ob-title">📦 L'Order Block</div>
+    <div data-el="e31" class="ob-box">
+      <div data-el="e32" class="ob-tag">ORDER BLOCK</div>
+      <div data-el="e33" class="ob-zone">
+        <div class="ob-zone-lbl">Zone d'achat des banques 🏦</div>
+        <div class="ob-zone-sub">Dernière bougie avant le gros mouvement</div>
+      </div>
+      <div data-el="e34" class="ob-return">
+        <div class="ob-return-lbl">Le prix revient toujours tester</div>
+        <div class="ob-arrow"></div>
+      </div>
+      <div data-el="e35" class="ob-entry">
+        <div class="ob-dot"></div>
+        <div class="ob-entry-txt">ON RENTRE EN POSITION ICI ✅</div>
+      </div>
+    </div>
+    <div data-el="e36" class="ob-rule">C'est <em>mathématique</em> — ça arrive à <em>chaque fois</em></div>
+  </div>
+
+  <!-- ══ S4 GRAPHIQUE RÉEL ══ -->
+  <div class="sec" id="s4">
+    <div class="chart-top">
+      <div class="chart-pair">BTC / USDT · 1H</div>
+      <div class="chart-meta">Graphique réel</div>
+    </div>
+    <div class="chart-guide" id="cguide">Analyse en cours...</div>
+    <canvas id="cv"></canvas>
+  </div>
+
+  <!-- ══ S5 CTA ══ -->
+  <div class="sec" id="s5">
+    <div data-el="e50" class="cta-emoji pop">🚀</div>
+    <div data-el="e51" class="cta-h1">J'apprends le <em>SMC</em><br>à 17 ans</div>
+    <div data-el="e52" class="cta-sub">Compte démo · Côte d'Azur<br>Je documente tout depuis le début</div>
+    <div data-el="e53" class="cta-btn pop">Suis pour la suite 👉</div>
+    <div data-el="e54" class="cta-next">Prochain épisode : <em>identifier un OB en 30 secondes</em></div>
+  </div>
+
+</div><!-- /stage -->
+
+<!-- PROMPTEUR -->
+<div id="prompter">
+  <div id="prompt-line">Appuie sur <strong>ESPACE</strong> ou clique sur <strong>▶ Lancer</strong></div>
+  <div id="prompt-prog"></div>
+</div>
+
+<div id="ui">
+  <button class="ubtn primary" id="playBtn" onclick="launch()">▶ Lancer</button>
+  <button class="ubtn" onclick="resetAll()" style="display:none" id="restBtn">↺ Recommencer</button>
+</div>
+<button id="fsbtn" onclick="toggleFS()">⛶ Plein écran</button>
+<button id="hbtn" onclick="togglePrompter()">👁 Prompteur</button>
+<div id="clk" id="clkDisplay">0:00</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  TIMELINE COMPLÈTE — chaque cue = un événement
+//  t = millisecondes depuis le début
+//  script = texte du prompteur (ce que tu dis)
+//  kw = mot-clé mis en surbrillance
+// ═══════════════════════════════════════════════
+const CUE = [
+  // ─── S0 HOOK ───────────────────────────────────────────
+  { t: 0,    sec: 's0', el: ['e00','e01'],
+    script: "Il y a deux types de traders.", kw: "deux types" },
+  { t: 2000, el: ['e02'],
+    script: "Ceux qui perdent leur argent..." },
+  { t: 3200, el: ['e03','e04'],
+    script: "…et ceux qui comprennent comment les banques bougent les marchés.", kw: "banques" },
+
+  // ─── S1 LES 2 JOUEURS ──────────────────────────────────
+  { t: 5200, sec: 's1', el: ['e10'],
+    script: "À chaque fois que tu trades, tu joues contre JPMorgan, Goldman Sachs...", kw: "JPMorgan, Goldman Sachs" },
+  { t: 7000, el: ['e11'],
+    script: "Des institutions avec des milliards d'euros.", kw: "milliards" },
+  { t: 8500, el: ['e12','e13'],
+    script: "Toi, t'as peut-être 500 balles en démo.", kw: "500 balles" },
+  { t: 10200, el: ['e14'],
+    script: "Et ces institutions ont besoin d'une chose : ta liquidité.", kw: "liquidité" },
+
+  // ─── S2 LE PIÈGE ───────────────────────────────────────
+  { t: 12500, sec: 's2', el: ['e20'],
+    script: "Voilà exactement comment ils te piègent.", kw: "piègent" },
+  { t: 14000, el: ['e21','e22'],
+    script: "La banque veut acheter massivement. Alors elle fait d'abord monter le prix.", kw: "monter le prix" },
+  { t: 16500, el: ['e23'],
+    script: "FOMO total — les petits traders achètent. Ils pensent que ça va continuer.", kw: "FOMO" },
+  { t: 19500, el: ['e24'],
+    script: "Et là... elle fait CRASHER le prix.", kw: "CRASHER" },
+  { t: 21000, el: ['e25','e26'],
+    script: "Tous tes stop loss se déclenchent. Tu vends à perte.", kw: "stop loss" },
+  { t: 23000, el: ['e27'],
+    script: "Et c'est exactement là qu'elle achète. Cette zone — c'est l'Order Block.", kw: "Order Block" },
+  { t: 25500, el: ['e28'],
+    script: "Ton stop loss, c'est leur source de liquidité. Ils t'ont piégé intentionnellement.", kw: "intentionnellement" },
+
+  // ─── S3 ORDER BLOCK ────────────────────────────────────
+  { t: 28500, sec: 's3', el: ['e30','e31'],
+    script: "Cette zone où la banque a acheté — en SMC on appelle ça un Order Block.", kw: "Order Block" },
+  { t: 30500, el: ['e32','e33'],
+    script: "C'est la dernière bougie avant le gros mouvement baissier. Une zone rectangulaire.", kw: "zone rectangulaire" },
+  { t: 33000, el: ['e34'],
+    script: "Et le prix revient TOUJOURS tester cette zone. C'est mathématique.", kw: "TOUJOURS" },
+  { t: 35200, el: ['e35'],
+    script: "Quand le prix revient dessus — on rentre en position. Stop loss juste au-dessus.", kw: "on rentre" },
+  { t: 37500, el: ['e36'],
+    script: "Ça arrive à chaque fois sur tous les marchés. C'est ça le SMC.", kw: "chaque fois" },
+
+  // ─── S4 GRAPHIQUE ──────────────────────────────────────
+  { t: 40000, sec: 's4', chartStep: 'init',
+    script: "Maintenant regarde sur le vrai graphique BTC.", kw: "vrai graphique" },
+  { t: 41200, chartStep: 'candles',
+    script: "Là, structure haussière — les prix font des plus hauts, des plus hauts.", kw: "structure haussière" },
+  { t: 44500, chartStep: 'hh_hl',
+    script: "Higher Highs, Higher Lows — le marché est clairement bullish.", kw: "Higher Highs" },
+  { t: 47000, chartStep: 'choch_candle',
+    script: "Et là — cette grosse bougie NOIRE. Regarde l'amplitude.", kw: "bougie NOIRE" },
+  { t: 49000, chartStep: 'choch_label',
+    script: "C'est le CHoCH — Change of Character. La structure a changé.", kw: "CHoCH" },
+  { t: 51500, chartStep: 'ob_zone',
+    script: "Cette zone ici — la dernière bougie avant le gros mouvement — c'est l'Order Block.", kw: "Order Block" },
+  { t: 54000, chartStep: 'return_arrow',
+    script: "Si le prix revient tester cette zone — je rentre short.", kw: "je rentre short" },
+  { t: 56500, chartStep: 'entry',
+    script: "Stop loss au-dessus de l'OB. Objectif sur le prochain niveau de liquidité.", kw: "Stop loss" },
+
+  // ─── S5 CTA ────────────────────────────────────────────
+  { t: 60000, sec: 's5', el: ['e50','e51'],
+    script: "J'apprends tout ça à 17 ans sur compte démo. Je documente chaque trade, chaque erreur.", kw: "17 ans" },
+  { t: 62500, el: ['e52'],
+    script: "Tout est transparent — les gains ET les pertes.", kw: "transparent" },
+  { t: 64500, el: ['e53'],
+    script: "Suis pour la suite.", kw: "Suis" },
+  { t: 66000, el: ['e54'],
+    script: "Prochain épisode : comment identifier un Order Block en 30 secondes.", kw: "30 secondes" },
+  { t: 69000, el: [], script: '— FIN —', _end: true },
+];
+
+// ═══════════════════════════════════════════════
+//  DONNÉES BOUGIES
+// ═══════════════════════════════════════════════
+const CANDLES = [
+  {o:100,c:106,h:108,l:98},
+  {o:106,c:103,h:109,l:102},
+  {o:103,c:112,h:114,l:101},
+  {o:112,c:109,h:115,l:108},
+  {o:109,c:117,h:119,l:108},
+  {o:117,c:121,h:123,l:116},
+  {o:121,c:118,h:124,l:117},
+  {o:118,c:125,h:127,l:117},
+  {o:125,c:129,h:131,l:124},
+  {o:129,c:134,h:136,l:128},
+  {o:134,c:138,h:140,l:133, isOB: true},   // OB — dernière bullish
+  {o:138,c:116,h:139,l:114, isCHoCH: true}, // CHoCH — grosse bearish
+  {o:116,c:112,h:118,l:111},
+  {o:112,c:115,h:117,l:111},
+  {o:115,c:108,h:116,l:107},
+  {o:108,c:106,h:110,l:105},
+];
+
+// ═══════════════════════════════════════════════
+//  CHART ENGINE
+// ═══════════════════════════════════════════════
+let chartState = { candles: 0, hhhl: false, chochC: false, chochL: false, ob: false, ret: false, entry: false };
+
+function initChart() {
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('cv');
+  const W = stage.clientWidth * 0.92;
+  const H = W * 0.68;
+  cv.width = Math.round(W * devicePixelRatio);
+  cv.height = Math.round(H * devicePixelRatio);
+  cv.style.width = W + 'px';
+  cv.style.height = H + 'px';
+}
+
+function renderChart() {
+  const cv = document.getElementById('cv');
+  if (!cv.width) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width / devicePixelRatio;
+  const H = cv.height / devicePixelRatio;
+  const dpr = devicePixelRatio;
+  ctx.save(); ctx.scale(dpr, dpr);
+
+  const PL = W*.04, PR = W*.1, PT = H*.06, PB = H*.14;
+  const cW = W - PL - PR, cH = H - PT - PB;
+  const n = CANDLES.length + 4;
+  const cSlot = cW / n;
+  const bW = Math.max(3, cSlot * .52);
+
+  const prices = CANDLES.flatMap(c => [c.h, c.l]);
+  const minP = Math.min(...prices) - 6, maxP = Math.max(...prices) + 6;
+  const pR = maxP - minP;
+  const py = p => PT + cH - ((p - minP) / pR * cH);
+  const cx = i => PL + (i + .5) * cSlot;
+
+  // bg
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+
+  // grid
+  for (let i = 0; i <= 5; i++) {
+    const y = PT + cH / 5 * i;
+    ctx.strokeStyle = '#f0f3fa'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(PL, y); ctx.lineTo(W - PR, y); ctx.stroke();
+    const lbl = (maxP - pR / 5 * i).toFixed(0);
+    ctx.fillStyle = '#a0a4af'; ctx.font = `${Math.max(8, W*.025)}px Arial`; ctx.textAlign = 'left';
+    ctx.fillText(lbl, W - PR + 4, y + 4);
+  }
+
+  // bougies
+  for (let i = 0; i < chartState.candles && i < CANDLES.length; i++) {
+    const c = CANDLES[i];
+    const bull = c.c >= c.o;
+    const col = bull ? '#26a69a' : '#111';
+    const x = cx(i);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(.8, bW * .1);
+    ctx.beginPath(); ctx.moveTo(x, py(c.h)); ctx.lineTo(x, py(c.l)); ctx.stroke();
+    const bt = py(Math.max(c.o, c.c)), bb = py(Math.min(c.o, c.c));
+    ctx.fillStyle = col;
+    ctx.fillRect(x - bW/2, bt, bW, Math.max(1, bb - bt));
+  }
+
+  // HH/HL markers
+  if (chartState.hhhl && chartState.candles >= 10) {
+    ctx.font = `bold ${Math.max(7, W*.022)}px Arial`;
+    ctx.textAlign = 'center';
+    [[2,CANDLES[2].h,'HH'],[5,CANDLES[5].h,'HH'],[8,CANDLES[8].h,'HH'],
+     [3,CANDLES[3].l,'HL'],[6,CANDLES[6].l,'HL'],[9,CANDLES[9].l,'HL']].forEach(([i,p,lbl]) => {
+      const isHH = lbl === 'HH';
+      ctx.fillStyle = isHH ? '#26a69a' : '#f59e0b';
+      ctx.fillText(lbl, cx(i), py(p) + (isHH ? -6 : 14));
+    });
+  }
+
+  // CHoCH candle highlight
+  const ci = CANDLES.findIndex(c => c.isCHoCH);
+  if (chartState.chochC && ci >= 0 && chartState.candles > ci) {
+    const c = CANDLES[ci];
+    ctx.fillStyle = 'rgba(244,63,94,.08)';
+    ctx.fillRect(cx(ci) - bW/2 - 2, py(c.h) - 2, bW + 4, py(c.l) - py(c.h) + 4);
+    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5; ctx.setLineDash([2,2]);
+    ctx.strokeRect(cx(ci) - bW/2 - 2, py(c.h) - 2, bW + 4, py(c.l) - py(c.h) + 4);
+    ctx.setLineDash([]);
+  }
+
+  // CHoCH label + ligne structure
+  if (chartState.chochL && ci >= 0) {
+    const prevLow = Math.min(...CANDLES.slice(0, ci).map(c => c.l));
+    const yL = py(prevLow);
+    ctx.strokeStyle = 'rgba(244,63,94,.6)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(PL, yL); ctx.lineTo(W - PR, yL); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f43f5e'; ctx.font = `bold ${Math.max(8, W*.026)}px Arial`;
+    ctx.textAlign = 'center';
+    const lw = ctx.measureText('CHoCH').width;
+    ctx.fillStyle = 'rgba(244,63,94,.12)'; ctx.fillRect(cx(ci)-lw/2-5, yL-17, lw+10, 16);
+    ctx.fillStyle = '#f43f5e'; ctx.fillText('CHoCH', cx(ci), yL - 4);
+    ctx.font = `${Math.max(7, W*.019)}px Arial`;
+    ctx.fillStyle = 'rgba(244,63,94,.7)';
+    ctx.fillText('Change of Character', cx(ci), yL - 20);
+  }
+
+  // OB zone
+  const oi = CANDLES.findIndex(c => c.isOB);
+  if (chartState.ob && oi >= 0) {
+    const c = CANDLES[oi];
+    const x1 = PL + oi * cSlot, x2 = W - PR;
+    const y1 = py(c.h) - 2, y2 = py(c.l) + 2;
+    ctx.fillStyle = 'rgba(99,102,241,.1)'; ctx.fillRect(x1, y1, x2-x1, y2-y1);
+    ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 1.5; ctx.setLineDash([4,3]);
+    ctx.strokeRect(x1, y1, x2-x1, y2-y1); ctx.setLineDash([]);
+    ctx.fillStyle = '#6366f1'; ctx.font = `bold ${Math.max(8, W*.026)}px Arial`;
+    ctx.textAlign = 'left'; ctx.fillText('ORDER BLOCK 📦', x1+3, y1-4);
+  }
+
+  // Flèche de retour
+  if (chartState.ret && oi >= 0) {
+    const c = CANDLES[oi];
+    const obMid = (c.h + c.l) / 2;
+    const lastX = cx(CANDLES.length - 1);
+    const endX = cx(CANDLES.length + 1.5);
+    const endY = py(obMid);
+    const startY = py(CANDLES[CANDLES.length-1].c);
+    ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(lastX, startY);
+    ctx.bezierCurveTo(lastX+(endX-lastX)*.3, startY, endX-(endX-lastX)*.3, endY+25, endX, endY);
+    ctx.stroke();
+    ctx.fillStyle = '#6366f1';
+    ctx.beginPath(); ctx.moveTo(endX,endY); ctx.lineTo(endX-8,endY-5); ctx.lineTo(endX-8,endY+5); ctx.closePath(); ctx.fill();
+    ctx.font = `bold ${Math.max(8, W*.024)}px Arial`; ctx.textAlign = 'center';
+    ctx.fillText('Retour sur OB', lastX+(endX-lastX)*.5, startY-8);
+  }
+
+  // Entry / SL / TP
+  if (chartState.entry && oi >= 0) {
+    const c = CANDLES[oi];
+    const obMid = (c.h + c.l) / 2;
+    const ex = cx(CANDLES.length + 1.5);
+    const ey = py(obMid);
+    const slY = py(c.h + 2);
+    const tpY = py(CANDLES[ci].l - 5);
+
+    // SL line
+    ctx.strokeStyle = 'rgba(244,63,94,.6)'; ctx.lineWidth = 1; ctx.setLineDash([3,2]);
+    ctx.beginPath(); ctx.moveTo(ex-20, slY); ctx.lineTo(ex+40, slY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f43f5e'; ctx.font = `bold ${Math.max(7, W*.022)}px Arial`;
+    ctx.textAlign = 'left'; ctx.fillText('SL', ex+6, slY-2);
+
+    // TP line
+    ctx.strokeStyle = 'rgba(74,222,128,.6)'; ctx.lineWidth = 1; ctx.setLineDash([3,2]);
+    ctx.beginPath(); ctx.moveTo(ex-20, tpY); ctx.lineTo(ex+40, tpY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#22c55e'; ctx.fillText('TP', ex+6, tpY-2);
+
+    // Point d'entrée
+    ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI*2); ctx.fillStyle = '#22c55e'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex, ey, 10, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(34,197,94,.4)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#22c55e'; ctx.font = `bold ${Math.max(8, W*.028)}px Arial`;
+    ctx.textAlign = 'left'; ctx.fillText('ENTRÉE ✅', ex+16, ey+4);
+  }
+
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════════
+//  ANIMATION SYSTEM
+// ═══════════════════════════════════════════════
+const timers = [];
+let playing = false;
+let cueIdx = 0;
+
+function q(fn, delay) { timers.push(setTimeout(fn, delay)); }
+
+function show(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  const sec = document.getElementById(id);
+  if (sec) sec.classList.add('on');
+}
+function elOn(ids) {
+  (ids || []).forEach(id => {
+    const el = document.querySelector(`[data-el="${id}"]`);
+    if (el) { void el.offsetWidth; el.classList.add('on'); }
+  });
+}
+
+function setPrompt(script, kw) {
+  let html = script || '';
+  if (kw) html = html.replace(kw, `<span class="kw">${kw}</span>`);
+  document.getElementById('prompt-line').innerHTML = html;
+}
+
+function updateDots(idx) {
+  const prog = document.getElementById('prompt-prog');
+  prog.innerHTML = '';
+  const sections = CUE.filter(c => c.sec).length;
+  CUE.filter(c => c.sec).forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot' + (i < cueIdx ? ' done' : '');
+    prog.appendChild(d);
+  });
+}
+
+let chartCandleTimer = null;
+function applyChartStep(step) {
+  if (!step) return;
+  document.getElementById('s4')?.classList.add('on');
+  switch (step) {
+    case 'init':
+      initChart(); chartState = {candles:0,hhhl:false,chochC:false,chochL:false,ob:false,ret:false,entry:false};
+      renderChart();
+      document.getElementById('cguide').textContent = 'Structure haussière en cours...';
+      break;
+    case 'candles':
+      let i = 0;
+      const tick = () => {
+        if (i <= CANDLES.length) { chartState.candles = i; renderChart(); i++; chartCandleTimer = setTimeout(tick, 230); }
+      };
+      tick();
+      break;
+    case 'hh_hl':
+      chartState.hhhl = true; renderChart();
+      document.getElementById('cguide').textContent = 'HH / HL → Marché haussier ↗';
+      break;
+    case 'choch_candle':
+      chartState.chochC = true; renderChart();
+      document.getElementById('cguide').textContent = 'Grosse bougie noire → CHoCH !';
+      break;
+    case 'choch_label':
+      chartState.chochL = true; renderChart();
+      document.getElementById('cguide').textContent = 'CHoCH = structure cassée → baissier';
+      break;
+    case 'ob_zone':
+      chartState.ob = true; renderChart();
+      document.getElementById('cguide').textContent = 'Order Block identifié 📦';
+      break;
+    case 'return_arrow':
+      chartState.ret = true; renderChart();
+      document.getElementById('cguide').textContent = 'Le prix revient tester l\'OB...';
+      break;
+    case 'entry':
+      chartState.entry = true; renderChart();
+      document.getElementById('cguide').textContent = 'ENTRÉE ✅  SL au-dessus  TP en bas';
+      break;
+  }
+}
+
+function launch() {
+  if (playing) return;
+  playing = true;
+  document.getElementById('playBtn').style.display = 'none';
+  const startMs = Date.now();
+  const tick = setInterval(() => {
+    const el = document.getElementById('clk');
+    if (el) { const s = Math.floor((Date.now()-startMs)/1000); el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+  }, 200);
+
+  CUE.forEach((cue, idx) => {
+    q(() => {
+      cueIdx = idx;
+      if (cue.sec) show(cue.sec);
+      if (cue.el) { setTimeout(() => elOn(cue.el), 80); }
+      if (cue.chartStep) applyChartStep(cue.chartStep);
+      setPrompt(cue.script, cue.kw);
+      updateDots(idx);
+      if (cue._end) {
+        clearInterval(tick);
+        document.getElementById('restBtn').style.display = 'inline-block';
+      }
+    }, cue.t);
+  });
+  timers.push(tick);
+}
+
+function resetAll() {
+  timers.forEach(clearTimeout); timers.length = 0;
+  playing = false; cueIdx = 0;
+  if (chartCandleTimer) clearTimeout(chartCandleTimer);
+  chartState = {candles:0,hhhl:false,chochC:false,chochL:false,ob:false,ret:false,entry:false};
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('[data-el]').forEach(el => el.classList.remove('on'));
+  document.getElementById('prompt-line').innerHTML = 'Appuie sur <strong>ESPACE</strong> ou clique sur <strong>▶ Lancer</strong>';
+  document.getElementById('playBtn').style.display = 'inline-block';
+  document.getElementById('restBtn').style.display = 'none';
+  document.getElementById('clk').textContent = '0:00';
+  document.getElementById('prompt-prog').innerHTML = '';
+}
+
+let prompterVisible = true;
+function togglePrompter() {
+  prompterVisible = !prompterVisible;
+  document.getElementById('prompter').classList.toggle('hidden', !prompterVisible);
+  document.getElementById('hbtn').textContent = prompterVisible ? '👁 Prompteur' : '🙈 Prompteur';
+}
+function toggleFS() {
+  if (!document.fullscreenElement) { document.documentElement.requestFullscreen(); document.getElementById('fsbtn').textContent='✕ Quitter'; }
+  else { document.exitFullscreen(); document.getElementById('fsbtn').textContent='⛶ Plein écran'; }
+}
+window.addEventListener('keydown', e => {
+  if (e.key===' ') { e.preventDefault(); if(!playing) launch(); }
+  if (e.key==='r'||e.key==='R') resetAll();
+  if (e.key==='f'||e.key==='F') toggleFS();
+  if (e.key==='h'||e.key==='H') togglePrompter();
+});
+</script>
+</body>
+</html>
